@@ -1,0 +1,12 @@
+services:
+  faces:
+    build: .
+    image: questionario-natale:latest
+    restart: unless-stopped
+    ports:
+      - "5050:5050"
+    volumes:
+      - faces_data:/app/data
+
+volumes:
+  faces_data:
