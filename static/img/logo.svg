@@ -1,5 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <circle cx="32" cy="32" r="30" fill="#c0392b"/>
-  <circle cx="32" cy="32" r="24" fill="#27ae60"/>
-  <text x="32" y="40" font-size="26" text-anchor="middle" fill="#fff" font-family="sans-serif">N</text>
+  <!-- stella -->
+  <path d="M32 4 L34.5 10.5 L41.5 11 L36 15.3 L37.8 22 L32 18.2 L26.2 22 L28 15.3 L22.5 11 L29.5 10.5 Z" fill="#c1a520"/>
+  <!-- chioma dell'albero, tre livelli -->
+  <path d="M32 13 L41 25 H23 Z" fill="#1e792c"/>
+  <path d="M32 20 L44 35 H20 Z" fill="#1e792c"/>
+  <path d="M32 28 L48 47 H16 Z" fill="#1e792c"/>
+  <!-- tronco -->
+  <rect x="28" y="47" width="8" height="8" fill="#6b4226"/>
+  <!-- addobbi -->
+  <circle cx="28" cy="24" r="2" fill="#c30f16"/>
+  <circle cx="36" cy="24" r="2" fill="#c1a520"/>
+  <circle cx="26" cy="33" r="2.2" fill="#c1a520"/>
+  <circle cx="38" cy="33" r="2.2" fill="#c30f16"/>
+  <circle cx="32" cy="38" r="2.2" fill="#1f2766"/>
+  <circle cx="22" cy="43" r="2.4" fill="#c30f16"/>
+  <circle cx="42" cy="43" r="2.4" fill="#c1a520"/>
+  <circle cx="32" cy="46" r="2.4" fill="#c30f16"/>
+  <!-- lucine -->
+  <circle cx="30" cy="30" r="1.1" fill="#fff6c9"/>
+  <circle cx="35" cy="40" r="1.1" fill="#fff6c9"/>
+  <circle cx="20" cy="46" r="1.1" fill="#fff6c9"/>
+  <circle cx="44" cy="46" r="1.1" fill="#fff6c9"/>
 </svg>

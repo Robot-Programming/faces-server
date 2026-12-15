@@ -70,15 +70,27 @@ async function trySync() {
 
 function getProgress() {
   const raw = localStorage.getItem(sessionKey(PROGRESS_KEY));
-  if (!raw) return { index: 0, selections: {} };
+  if (!raw) return { index: 0, selections: {}, order: null };
   return JSON.parse(raw);
 }
 
 function saveProgress() {
   localStorage.setItem(
     sessionKey(PROGRESS_KEY),
-    JSON.stringify({ index: currentIndex, selections: selectionsByBitmap })
+    JSON.stringify({
+      index: currentIndex,
+      selections: selectionsByBitmap,
+      order: bitmaps.map((b) => b.id),
+    })
   );
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
 }
 
 function renderExpressionList(data) {
@@ -227,6 +239,7 @@ function startNewSession() {
 
   currentIndex = 0;
   selectionsByBitmap = {};
+  shuffle(bitmaps);
   saveProgress();
   setQueue(getQueue());
 
@@ -249,6 +262,14 @@ async function init() {
   const progress = getProgress();
   currentIndex = progress.index;
   selectionsByBitmap = progress.selections;
+
+  if (progress.order && progress.order.length === bitmaps.length) {
+    const byId = new Map(bitmaps.map((b) => [b.id, b]));
+    bitmaps = progress.order.map((id) => byId.get(id)).filter(Boolean);
+  } else {
+    shuffle(bitmaps);
+    saveProgress();
+  }
 
   renderExpressionList(expressionsData);
   setQueue(getQueue());
