@@ -1,0 +1,26 @@
+{
+  "expression": [
+    "felice",
+    "triste",
+    "sorpreso",
+    "arrabbiato",
+    "stanco",
+    "spaventato",
+    "annoiato",
+    "curioso",
+    "innamorato",
+    "confuso"
+  ],
+  "Description": [
+    "Occhi sorridenti, sopracciglia rilassate",
+    "Sguardo basso, sopracciglia inclinate verso il centro",
+    "Occhi spalancati, sopracciglia alzate",
+    "Sopracciglia abbassate e strette, sguardo intenso",
+    "Palpebre semichiuse, sguardo pesante",
+    "Occhi molto aperti, sopracciglia alzate e tese",
+    "Palpebre a metà, sguardo spento",
+    "Un sopracciglio alzato, sguardo attento",
+    "Occhi socchiusi e dolci, sopracciglia morbide",
+    "Sopracciglia asimmetriche, sguardo incerto"
+  ]
+}

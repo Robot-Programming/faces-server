@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Questionario per Natale</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="app-header">
+    <img class="logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Logo">
+    <h1>Questionario per Natale</h1>
+    <span id="session-id" class="session-id" title="ID sessione corrente"></span>
+    <nav class="menu">
+      <button id="sync-btn" title="Sincronizza dati in sospeso">Sincronizza (<span id="pending-count">0</span>)</button>
+      <button id="new-session-btn" title="Inizia una nuova sessione da capo">Nuova sessione</button>
+    </nav>
+  </header>
+
+  <div class="app-body">
+    <aside class="sidebar">
+      <h2>Espressioni</h2>
+      <p class="sidebar-hint">Seleziona una o più voci per la faccia mostrata.</p>
+      <ul id="expression-list"></ul>
+    </aside>
+
+    <main class="main-content">
+      <div id="quiz-view">
+        <p id="progress-label">Faccia 1 di 45</p>
+        <div class="face-display">
+          <img id="face-image" src="" alt="Faccia">
+        </div>
+        <button id="next-btn" disabled>Prossimo</button>
+      </div>
+
+      <div id="end-view" class="end-view hidden">
+        <h2>Sessione completata</h2>
+        <p id="end-summary"></p>
+        <button id="restart-btn">Nuova sessione</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
