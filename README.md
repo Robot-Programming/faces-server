@@ -1,5 +1,8 @@
 # Questionario per Natale
 
+[![Build and publish Docker image](https://github.com/Robot-Programming/faces-server/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/Robot-Programming/faces-server/actions/workflows/docker-publish.yml)
+[![GHCR image](https://img.shields.io/badge/ghcr.io-faces--server-blue?logo=docker)](https://github.com/Robot-Programming/faces-server/pkgs/container/faces-server)
+
 Progressive web app (Flask) per raccogliere, da più utenti, l'etichettatura
 di bitmap 128x64 B/N raffiguranti una coppia di occhi (sopracciglia,
 palpebra, pupilla) con l'espressione/emozione che rappresentano. Include
