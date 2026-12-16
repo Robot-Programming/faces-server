@@ -152,9 +152,10 @@ docker compose up -d
 ```
 
 Questo scarica l'immagine già pronta da ghcr.io, espone l'app sulla
-porta **5050** e conserva `data/labels.csv` in un volume Docker
-persistente (`faces_data`), così il dataset sopravvive a
-riavvii/aggiornamenti.
+porta **5050** e conserva `data/labels.csv` nella cartella `./data`
+accanto al `docker-compose.yml` (bind mount), così il dataset sopravvive
+a riavvii/aggiornamenti ed è facile da ispezionare/fare backup
+direttamente sul server (es. `~/faces/data/labels.csv`).
 
 Per aggiornare alla versione più recente pubblicata:
 
@@ -180,5 +181,5 @@ docker build -t faces-server .
 docker run -p 5050:5050 -v $(pwd)/data:/app/data faces-server
 ```
 
-Il volume su `data/` conserva il dataset etichettato fuori dal
-container.
+La cartella `data/` (bind mount) conserva il dataset etichettato fuori
+dal container.
