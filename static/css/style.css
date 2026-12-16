@@ -315,6 +315,16 @@ button {
   .main-content {
     order: 1;
     overflow-y: visible;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg);
+    padding-bottom: 0.75rem;
+    box-shadow: 0 6px 10px -4px rgba(0, 0, 0, 0.4);
+  }
+
+  .face-display {
+    margin: 0.5rem 0 0.75rem;
   }
 
   .sidebar {

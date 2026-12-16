@@ -1,7 +1,6 @@
 services:
   faces:
-    build: .
-    image: questionario-natale:latest
+    image: ghcr.io/robot-programming/faces-server:latest
     restart: unless-stopped
     ports:
       - "5050:5050"

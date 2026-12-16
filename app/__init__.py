@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template, request, send_file
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .convert import image_to_oled_bitmap
 
@@ -23,6 +24,7 @@ def create_app():
         static_folder=STATIC_DIR,
     )
     os.makedirs(DATA_DIR, exist_ok=True)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     @app.route("/")
     def index():
@@ -95,12 +97,22 @@ def create_app():
 
         return send_file(out_path, mimetype="image/png")
 
-    @app.route("/manifest.json")
+    @app.route("/manifest.json", endpoint="pwa_manifest")
     def pwa_manifest():
-        return send_file(os.path.join(STATIC_DIR, "manifest.json"))
+        manifest = dict(json.load(open(os.path.join(STATIC_DIR, "manifest.json"), encoding="utf-8")))
+        base = request.script_root or ""
+        manifest["start_url"] = f"{base}/"
+        for icon in manifest.get("icons", []):
+            if icon.get("src", "").startswith("/static/"):
+                icon["src"] = base + icon["src"]
+        return jsonify(manifest)
 
     @app.route("/service-worker.js")
     def service_worker():
-        return send_file(os.path.join(STATIC_DIR, "js", "service-worker.js"))
+        base = request.script_root or ""
+        with open(os.path.join(STATIC_DIR, "js", "service-worker.js"), encoding="utf-8") as f:
+            content = f.read()
+        content = content.replace("__APP_BASE__", base)
+        return app.response_class(content, mimetype="application/javascript")
 
     return app

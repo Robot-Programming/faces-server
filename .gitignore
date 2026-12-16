@@ -5,3 +5,4 @@ venv/
 data/labels.csv
 static/bitmaps/*.png
 static/bitmaps/manifest.json
+.DS_Store

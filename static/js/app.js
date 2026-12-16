@@ -1,3 +1,4 @@
+const BASE = window.APP_BASE || "";
 const SESSION_ID_KEY = "session_id";
 const QUEUE_KEY = "pending_labels";
 const PROGRESS_KEY = "quiz_progress"; // { index, selections: { [bitmap_id]: [expression, ...] } }
@@ -55,7 +56,7 @@ async function trySync() {
   const remaining = [];
   for (const entry of queue) {
     try {
-      const res = await fetch("/api/labels", {
+      const res = await fetch(`${BASE}/api/labels`, {
         method: entry.action === "removed" ? "DELETE" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(entry),
@@ -193,7 +194,7 @@ function renderFace() {
   const bmp = currentBitmap();
   if (!bmp) return;
 
-  document.getElementById("face-image").src = `/static/bitmaps/${bmp.id}`;
+  document.getElementById("face-image").src = `${window.FACE_IMAGE_BASE}${bmp.id}`;
   document.getElementById("progress-label").textContent =
     `Faccia ${currentIndex + 1} di ${bitmaps.length}`;
   renderSelectionState();
@@ -253,8 +254,8 @@ async function init() {
   renderSessionId();
 
   const [exprRes, bmpRes] = await Promise.all([
-    fetch("/api/expressions"),
-    fetch("/api/bitmaps"),
+    fetch(`${BASE}/api/expressions`),
+    fetch(`${BASE}/api/bitmaps`),
   ]);
   expressionsData = await exprRes.json();
   bitmaps = await bmpRes.json();
@@ -288,7 +289,7 @@ async function init() {
   window.addEventListener("online", trySync);
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    navigator.serviceWorker.register(`${BASE}/service-worker.js`, { scope: `${BASE}/` }).catch(() => {});
   }
 
   trySync();

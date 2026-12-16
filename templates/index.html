@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Questionario per Natale</title>
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="{{ url_for('pwa_manifest') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body data-base-url="{{ request.script_root }}">
+  <script>window.APP_BASE = document.body.dataset.baseUrl || "";</script>
   <header class="app-header">
     <img class="logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Logo">
     <h1>Questionario per Natale</h1>
@@ -42,6 +43,7 @@
     </main>
   </div>
 
+  <script>window.FACE_IMAGE_BASE = "{{ url_for('static', filename='bitmaps/') }}";</script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

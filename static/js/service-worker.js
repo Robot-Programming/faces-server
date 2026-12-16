@@ -1,10 +1,11 @@
 const CACHE_NAME = "natale-cache-v1";
+const BASE = "__APP_BASE__";
 const CORE_ASSETS = [
-  "/",
-  "/static/css/style.css",
-  "/static/js/app.js",
-  "/static/data/expressions.json",
-  "/api/bitmaps",
+  `${BASE}/`,
+  `${BASE}/static/css/style.css`,
+  `${BASE}/static/js/app.js`,
+  `${BASE}/static/data/expressions.json`,
+  `${BASE}/api/bitmaps`,
 ];
 
 self.addEventListener("install", (event) => {

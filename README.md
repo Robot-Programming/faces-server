@@ -138,9 +138,47 @@ collegato a un ESP32-C3.
 
 ## Docker
 
+L'immagine viene buildata e pubblicata automaticamente su **GitHub
+Container Registry** (`ghcr.io/robot-programming/faces-server`) a ogni
+push su `main` (vedi `.github/workflows/docker-publish.yml`).
+
+### Installare sul server (senza clonare il codice)
+
+Basta copiare `docker-compose.yml` sul server (non serve il resto del
+repo):
+
 ```bash
-docker build -t questionario-natale .
-docker run -p 5000:5000 -v $(pwd)/data:/app/data questionario-natale
+docker compose up -d
 ```
 
-Il volume su `data/` conserva il dataset etichettato fuori dal container.
+Questo scarica l'immagine già pronta da ghcr.io, espone l'app sulla
+porta **5050** e conserva `data/labels.csv` in un volume Docker
+persistente (`faces_data`), così il dataset sopravvive a
+riavvii/aggiornamenti.
+
+Per aggiornare alla versione più recente pubblicata:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+> Se il package su ghcr.io è privato, sul server va fatto prima
+> `docker login ghcr.io` con un Personal Access Token GitHub con
+> permesso `read:packages`.
+
+### Build locale (sviluppo)
+
+```bash
+docker compose -f docker-compose.build.yml up -d --build
+```
+
+oppure, senza compose:
+
+```bash
+docker build -t faces-server .
+docker run -p 5050:5050 -v $(pwd)/data:/app/data faces-server
+```
+
+Il volume su `data/` conserva il dataset etichettato fuori dal
+container.
