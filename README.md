@@ -2,6 +2,7 @@
 
 [![Build and publish Docker image](https://github.com/Robot-Programming/faces-server/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/Robot-Programming/faces-server/actions/workflows/docker-publish.yml)
 [![GHCR image](https://img.shields.io/badge/ghcr.io-faces--server-blue?logo=docker)](https://github.com/Robot-Programming/faces-server/pkgs/container/faces-server)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Progressive web app (Flask) per raccogliere, da più utenti, l'etichettatura
 di bitmap 128x64 B/N raffiguranti una coppia di occhi (sopracciglia,
@@ -186,3 +187,7 @@ docker run -p 5050:5050 -v $(pwd)/data:/app/data faces-server
 
 La cartella `data/` (bind mount) conserva il dataset etichettato fuori
 dal container.
+
+## Licenza
+
+Distribuito con licenza [MIT](LICENSE).
