@@ -19,7 +19,45 @@
     </nav>
   </header>
 
-  <div class="app-body">
+  <div id="consent-view" class="consent-view hidden">
+    <div class="consent-box">
+      <h2>Prima di iniziare</h2>
+      <p>
+        Durante questo studio ti verrà presentata una serie di immagini
+        raffiguranti espressioni facciali stilizzate progettate per un
+        robot. Per ciascuna immagine ti verrà chiesto di indicare quale
+        emozione o stato emotivo ritieni che l'espressione comunichi
+        maggiormente, selezionando una delle alternative disponibili.
+        Non esistono risposte giuste o sbagliate: ci interessa la tua
+        interpretazione personale di ciascuna espressione. Valuta ogni
+        immagine indipendentemente dalle precedenti. Se ritieni che
+        l'espressione sia neutra, che comunichi un'emozione non
+        presente tra le alternative oppure che non sia interpretabile,
+        potrai selezionare l'opzione corrispondente a "Nessuna espressione". Non è previsto un
+        limite di tempo per fornire le risposte.
+      </p>
+      <p>
+        Ti chiediamo di confermare il tuo consenso a partecipare allo
+        studio e all'utilizzo delle risposte fornite, in forma anonima,
+        a fini di ricerca. Il consenso è necessario affinché i dati
+        raccolti possano essere considerati validi ai fini
+        dell'esperimento.
+      </p>
+      <div class="consent-actions">
+        <button id="consent-decline-btn" class="consent-decline">Non acconsento</button>
+        <button id="consent-accept-btn" class="consent-accept">Acconsento, inizia</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="decline-view" class="consent-view hidden">
+    <div class="consent-box">
+      <h2>Grazie</h2>
+      <p>Puoi chiudere questa pagina.</p>
+    </div>
+  </div>
+
+  <div id="app-body" class="app-body hidden">
     <aside class="sidebar">
       <h2>Espressioni</h2>
       <p class="sidebar-hint">Scegli una sola espressione per la faccia mostrata: la scelta non è modificabile.</p>

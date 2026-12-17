@@ -2,6 +2,7 @@ const BASE = window.APP_BASE || "";
 const SESSION_ID_KEY = "session_id";
 const QUEUE_KEY = "pending_labels";
 const PROGRESS_KEY = "quiz_progress"; // { index, selections: { [bitmap_id]: expression|null } }
+const CONSENT_KEY = "consent_given";
 const NONE_OPTION = "__none__";
 
 // Tempo (ms) di attesa dopo la scelta di un'espressione prima di passare
@@ -248,6 +249,38 @@ function showQuizView() {
   document.getElementById("end-view").classList.add("hidden");
 }
 
+function hasConsent() {
+  return localStorage.getItem(sessionKey(CONSENT_KEY)) === "yes";
+}
+
+function showConsentView() {
+  document.getElementById("app-body").classList.add("hidden");
+  document.getElementById("decline-view").classList.add("hidden");
+  document.getElementById("consent-view").classList.remove("hidden");
+}
+
+function showDeclineView() {
+  document.getElementById("app-body").classList.add("hidden");
+  document.getElementById("consent-view").classList.add("hidden");
+  document.getElementById("decline-view").classList.remove("hidden");
+}
+
+function showAppBody() {
+  document.getElementById("consent-view").classList.add("hidden");
+  document.getElementById("decline-view").classList.add("hidden");
+  document.getElementById("app-body").classList.remove("hidden");
+}
+
+function onConsentAccepted() {
+  localStorage.setItem(sessionKey(CONSENT_KEY), "yes");
+  showAppBody();
+}
+
+function onConsentDeclined() {
+  localStorage.setItem(sessionKey(CONSENT_KEY), "no");
+  showDeclineView();
+}
+
 function startNewSession() {
   if (!confirm("Iniziare una nuova sessione da capo?")) return;
 
@@ -265,6 +298,7 @@ function startNewSession() {
   renderExpressionList(expressionsData);
   showQuizView();
   renderFace();
+  showConsentView();
 }
 
 async function init() {
@@ -304,6 +338,8 @@ async function init() {
   document.getElementById("new-session-btn").addEventListener("click", startNewSession);
   document.getElementById("restart-btn").addEventListener("click", startNewSession);
   document.getElementById("sync-btn").addEventListener("click", trySync);
+  document.getElementById("consent-accept-btn").addEventListener("click", onConsentAccepted);
+  document.getElementById("consent-decline-btn").addEventListener("click", onConsentDeclined);
   window.addEventListener("online", trySync);
 
   if ("serviceWorker" in navigator) {
@@ -311,6 +347,12 @@ async function init() {
   }
 
   trySync();
+
+  if (hasConsent()) {
+    showAppBody();
+  } else {
+    showConsentView();
+  }
 }
 
 init();
