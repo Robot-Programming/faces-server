@@ -6,7 +6,7 @@ const NONE_OPTION = "__none__";
 
 // Tempo (ms) di attesa dopo la scelta di un'espressione prima di passare
 // automaticamente alla faccia successiva. 0 = avanzamento immediato.
-const AUTO_ADVANCE_DELAY_MS = 500;
+const AUTO_ADVANCE_DELAY_MS = 1000;
 
 let bitmaps = [];
 let expressionsData = null;
@@ -172,6 +172,7 @@ function scheduleAutoAdvance() {
     return;
   }
   autoAdvanceTimer = setTimeout(goNext, AUTO_ADVANCE_DELAY_MS);
+  startNextButtonFill(AUTO_ADVANCE_DELAY_MS);
 }
 
 function clearAutoAdvance() {
@@ -179,6 +180,23 @@ function clearAutoAdvance() {
     clearTimeout(autoAdvanceTimer);
     autoAdvanceTimer = null;
   }
+  stopNextButtonFill();
+}
+
+function startNextButtonFill(durationMs) {
+  const btn = document.getElementById("next-btn");
+  btn.classList.remove("filling");
+  btn.style.setProperty("--fill-duration", "0s");
+  // Forza un reflow così il browser applica lo stato "azzerato" prima di
+  // far ripartire la transizione, altrimenti il riempimento non si vede.
+  void btn.offsetWidth;
+  btn.style.setProperty("--fill-duration", `${durationMs}ms`);
+  btn.classList.add("filling");
+}
+
+function stopNextButtonFill() {
+  const btn = document.getElementById("next-btn");
+  btn.classList.remove("filling");
 }
 
 function renderFace() {
