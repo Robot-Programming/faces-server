@@ -1,8 +1,12 @@
 const BASE = window.APP_BASE || "";
 const SESSION_ID_KEY = "session_id";
 const QUEUE_KEY = "pending_labels";
-const PROGRESS_KEY = "quiz_progress"; // { index, selections: { [bitmap_id]: [expression, ...] } }
+const PROGRESS_KEY = "quiz_progress"; // { index, selections: { [bitmap_id]: expression|null } }
 const NONE_OPTION = "__none__";
+
+// Tempo (ms) di attesa dopo la scelta di un'espressione prima di passare
+// automaticamente alla faccia successiva. 0 = avanzamento immediato.
+const AUTO_ADVANCE_DELAY_MS = 1500;
 
 let bitmaps = [];
 let expressionsData = null;
@@ -10,6 +14,7 @@ let sessionId = null;
 let currentIndex = 0;
 let selectionsByBitmap = {};
 const selectedChips = new Map();
+let autoAdvanceTimer = null;
 
 function generateSessionId() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -126,85 +131,78 @@ function onExpressionClicked(name) {
   const bmp = currentBitmap();
   if (!bmp) return;
 
-  const current = new Set(selectionsByBitmap[bmp.id] || []);
-  const toSave = [];
-  const toRemove = [];
+  // Una volta scelta un'espressione per questa faccia, la scelta è
+  // definitiva: ulteriori click vengono ignorati.
+  if (selectionsByBitmap[bmp.id]) return;
 
-  if (name === NONE_OPTION) {
-    if (current.has(NONE_OPTION)) {
-      current.delete(NONE_OPTION);
-    } else {
-      toRemove.push(...current);
-      current.clear();
-      current.add(NONE_OPTION);
-    }
-  } else {
-    if (current.has(NONE_OPTION)) {
-      current.delete(NONE_OPTION);
-    }
-    if (current.has(name)) {
-      current.delete(name);
-      toRemove.push(name);
-    } else {
-      current.add(name);
-      toSave.push(name);
-    }
-  }
-
-  selectionsByBitmap[bmp.id] = [...current];
+  selectionsByBitmap[bmp.id] = name;
   saveProgress();
-  syncSelectionChange(bmp.id, toSave, toRemove);
+  syncSelectionChange(bmp.id, name);
   renderSelectionState();
+  scheduleAutoAdvance();
 }
 
-function syncSelectionChange(bitmapId, toSave, toRemove) {
-  for (const expression of toSave) {
-    enqueueLabel({
-      bitmap_id: bitmapId,
-      expression,
-      user_id: sessionId,
-      client_time: new Date().toISOString(),
-      action: "saved",
-    });
-  }
-  for (const expression of toRemove) {
-    enqueueLabel({
-      bitmap_id: bitmapId,
-      expression,
-      user_id: sessionId,
-      client_time: new Date().toISOString(),
-      action: "removed",
-    });
-  }
-  if (toSave.length || toRemove.length) trySync();
+function syncSelectionChange(bitmapId, expression) {
+  enqueueLabel({
+    bitmap_id: bitmapId,
+    expression,
+    user_id: sessionId,
+    client_time: new Date().toISOString(),
+    action: "saved",
+  });
+  trySync();
 }
 
 function renderSelectionState() {
   const bmp = currentBitmap();
-  const current = new Set((bmp && selectionsByBitmap[bmp.id]) || []);
+  const chosen = bmp && selectionsByBitmap[bmp.id];
 
   selectedChips.forEach((li, name) => {
-    li.classList.toggle("active", current.has(name));
+    li.classList.toggle("active", name === chosen);
+    li.classList.toggle("locked", Boolean(chosen));
   });
 
-  document.getElementById("next-btn").disabled = current.size === 0;
+  document.getElementById("next-btn").disabled = !chosen;
+}
+
+function scheduleAutoAdvance() {
+  clearAutoAdvance();
+  if (AUTO_ADVANCE_DELAY_MS <= 0) {
+    goNext();
+    return;
+  }
+  autoAdvanceTimer = setTimeout(goNext, AUTO_ADVANCE_DELAY_MS);
+}
+
+function clearAutoAdvance() {
+  if (autoAdvanceTimer) {
+    clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = null;
+  }
 }
 
 function renderFace() {
   const bmp = currentBitmap();
   if (!bmp) return;
 
+  clearAutoAdvance();
   document.getElementById("face-image").src = `${window.FACE_IMAGE_BASE}${bmp.id}`;
   document.getElementById("progress-label").textContent =
     `Faccia ${currentIndex + 1} di ${bitmaps.length}`;
   renderSelectionState();
+
+  // Se la faccia era già stata etichettata (es. dopo un reload), riparte
+  // comunque il countdown verso la successiva.
+  if (selectionsByBitmap[bmp.id]) {
+    scheduleAutoAdvance();
+  }
 }
 
 function goNext() {
   const bmp = currentBitmap();
-  const selections = selectionsByBitmap[bmp.id] || [];
-  if (selections.length === 0) return;
+  if (!selectionsByBitmap[bmp.id]) return;
 
+  clearAutoAdvance();
   currentIndex += 1;
   saveProgress();
 
@@ -216,12 +214,13 @@ function goNext() {
 }
 
 function showEndView() {
+  clearAutoAdvance();
   document.getElementById("quiz-view").classList.add("hidden");
   document.getElementById("end-view").classList.remove("hidden");
 
-  const totalLabels = Object.values(selectionsByBitmap)
-    .flat()
-    .filter((e) => e !== NONE_OPTION).length;
+  const totalLabels = Object.values(selectionsByBitmap).filter(
+    (e) => e && e !== NONE_OPTION
+  ).length;
   document.getElementById("end-summary").textContent =
     `Hai etichettato ${bitmaps.length} facce con un totale di ${totalLabels} associazioni salvate.`;
 }
@@ -234,6 +233,7 @@ function showQuizView() {
 function startNewSession() {
   if (!confirm("Iniziare una nuova sessione da capo?")) return;
 
+  clearAutoAdvance();
   sessionId = generateSessionId();
   localStorage.setItem(SESSION_ID_KEY, sessionId);
   renderSessionId();

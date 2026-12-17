@@ -190,6 +190,15 @@ button {
   font-style: normal;
 }
 
+#expression-list li.locked:not(.active) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#expression-list li.locked {
+  pointer-events: none;
+}
+
 .main-content {
   flex: 1;
   min-width: 0;
