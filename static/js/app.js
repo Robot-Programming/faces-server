@@ -6,7 +6,7 @@ const NONE_OPTION = "__none__";
 
 // Tempo (ms) di attesa dopo la scelta di un'espressione prima di passare
 // automaticamente alla faccia successiva. 0 = avanzamento immediato.
-const AUTO_ADVANCE_DELAY_MS = 1500;
+const AUTO_ADVANCE_DELAY_MS = 500;
 
 let bitmaps = [];
 let expressionsData = null;
