@@ -454,14 +454,19 @@ button {
   }
 
   #expression-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 0.6rem;
+  }
+
+  #expression-list li:not(.none-option):not(.other-option) {
+    flex: 0 0 auto;
   }
 
   #expression-list li.none-option,
   #expression-list li.other-option {
-    grid-column: 1 / -1;
+    flex: 1 1 100%;
   }
 
   .main-content {
