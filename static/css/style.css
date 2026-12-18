@@ -448,18 +448,14 @@ button {
 
 @media (min-width: 1024px) {
   .sidebar {
-    width: min(70vw, 900px);
-    overflow-y: visible;
-  }
-
-  .app-body {
-    height: auto;
-    min-height: calc(100vh - 76px);
+    flex: 1 1 auto;
+    width: auto;
+    max-width: calc(100% - 320px);
   }
 
   #expression-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 0.6rem;
   }
 
