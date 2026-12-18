@@ -446,6 +446,44 @@ button {
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
 
+@media (min-width: 1024px) {
+  .sidebar {
+    width: min(70vw, 900px);
+    overflow-y: visible;
+  }
+
+  .app-body {
+    height: auto;
+    min-height: calc(100vh - 76px);
+  }
+
+  #expression-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.6rem;
+  }
+
+  #expression-list li.none-option,
+  #expression-list li.other-option {
+    grid-column: 1 / -1;
+  }
+
+  .main-content {
+    flex: 0 0 320px;
+    overflow-y: visible;
+  }
+
+  .face-display {
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  #quiz-view {
+    max-width: 320px;
+  }
+}
+
 @media (max-width: 760px) {
   .app-header h1 {
     font-size: 1.05rem;
