@@ -199,6 +199,42 @@ button {
   pointer-events: none;
 }
 
+#expression-list li.other-option {
+  align-items: stretch;
+}
+
+#expression-list li.other-option .other-label {
+  width: 100%;
+}
+
+#expression-list li.other-option.active {
+  background: var(--accent-2);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+#expression-list li.other-option.editing {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+  padding: 0.4rem;
+}
+
+.other-input {
+  width: 100%;
+  min-height: var(--tap-min);
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  font-size: 1.05rem;
+  font-family: inherit;
+  background: #fff;
+  color: #111;
+}
+
+.other-input.hidden {
+  display: none;
+}
+
 .main-content {
   flex: 1;
   min-width: 0;

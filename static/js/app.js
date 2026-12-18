@@ -4,6 +4,7 @@ const QUEUE_KEY = "pending_labels";
 const PROGRESS_KEY = "quiz_progress"; // { index, selections: { [bitmap_id]: expression|null } }
 const CONSENT_KEY = "consent_given";
 const NONE_OPTION = "__none__";
+const OTHER_OPTION = "__other__";
 
 // Tempo (ms) di attesa dopo la scelta di un'espressione prima di passare
 // automaticamente alla faccia successiva. 0 = avanzamento immediato.
@@ -122,10 +123,44 @@ function renderExpressionList(data) {
   noneLi.addEventListener("click", () => onExpressionClicked(NONE_OPTION));
   list.appendChild(noneLi);
   selectedChips.set(NONE_OPTION, noneLi);
+
+  const otherLi = document.createElement("li");
+  otherLi.className = "other-option";
+  otherLi.dataset.name = OTHER_OPTION;
+
+  const otherLabel = document.createElement("span");
+  otherLabel.className = "other-label";
+  otherLabel.textContent = "Altro";
+  otherLi.appendChild(otherLabel);
+
+  const otherInput = document.createElement("input");
+  otherInput.type = "text";
+  otherInput.className = "other-input hidden";
+  otherInput.placeholder = "Scrivi un'espressione...";
+  otherInput.maxLength = 60;
+  otherLi.appendChild(otherInput);
+
+  otherLi.addEventListener("click", () => onOtherLabelClicked());
+  otherInput.addEventListener("click", (e) => e.stopPropagation());
+  otherInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      onOtherConfirmed(otherInput.value);
+    }
+  });
+  otherInput.addEventListener("blur", () => onOtherConfirmed(otherInput.value));
+
+  list.appendChild(otherLi);
+  selectedChips.set(OTHER_OPTION, otherLi);
 }
 
 function currentBitmap() {
   return bitmaps[currentIndex];
+}
+
+function isKnownExpression(value) {
+  if (value === NONE_OPTION) return true;
+  return Boolean(expressionsData && expressionsData.expression.includes(value));
 }
 
 function onExpressionClicked(name) {
@@ -143,6 +178,40 @@ function onExpressionClicked(name) {
   scheduleAutoAdvance();
 }
 
+function onOtherLabelClicked() {
+  const bmp = currentBitmap();
+  if (!bmp) return;
+  if (selectionsByBitmap[bmp.id]) return;
+
+  const otherLi = selectedChips.get(OTHER_OPTION);
+  if (otherLi.classList.contains("editing")) return;
+
+  const label = otherLi.querySelector(".other-label");
+  const input = otherLi.querySelector(".other-input");
+  // L'input parte sempre vuoto: non si ripropone mai l'ultimo testo
+  // digitato in una precedente apertura.
+  input.value = "";
+  label.classList.add("hidden");
+  input.classList.remove("hidden");
+  otherLi.classList.add("editing");
+  input.focus();
+}
+
+function onOtherConfirmed(rawValue) {
+  const otherLi = selectedChips.get(OTHER_OPTION);
+  if (!otherLi.classList.contains("editing")) return;
+
+  const value = rawValue.trim();
+  if (!value) {
+    // Nessun testo inserito: torna allo stato "Altro" senza selezionare.
+    otherLi.classList.remove("editing");
+    otherLi.querySelector(".other-label").classList.remove("hidden");
+    otherLi.querySelector(".other-input").classList.add("hidden");
+    return;
+  }
+  onExpressionClicked(value);
+}
+
 function syncSelectionChange(bitmapId, expression) {
   enqueueLabel({
     bitmap_id: bitmapId,
@@ -157,11 +226,25 @@ function syncSelectionChange(bitmapId, expression) {
 function renderSelectionState() {
   const bmp = currentBitmap();
   const chosen = bmp && selectionsByBitmap[bmp.id];
+  const chosenIsOther = Boolean(chosen) && !isKnownExpression(chosen);
 
   selectedChips.forEach((li, name) => {
-    li.classList.toggle("active", name === chosen);
+    const isThisChip = name === OTHER_OPTION ? chosenIsOther : name === chosen;
+    li.classList.toggle("active", isThisChip);
     li.classList.toggle("locked", Boolean(chosen));
   });
+
+  const otherLi = selectedChips.get(OTHER_OPTION);
+  const otherLabel = otherLi.querySelector(".other-label");
+  const otherInput = otherLi.querySelector(".other-input");
+  if (chosenIsOther) {
+    otherLabel.textContent = chosen;
+    otherLabel.classList.remove("hidden");
+    otherInput.classList.add("hidden");
+    otherLi.classList.remove("editing");
+  } else if (!chosen) {
+    otherLabel.textContent = "Altro";
+  }
 
   document.getElementById("next-btn").disabled = !chosen;
 }
