@@ -466,7 +466,13 @@ button {
 
   #expression-list li.none-option,
   #expression-list li.other-option {
-    flex: 1 1 100%;
+    flex: 0 0 auto;
+  }
+
+  #expression-list li.none-option {
+    margin-top: 0;
+    border-top: none;
+    padding-top: 0.9rem;
   }
 
   .main-content {
